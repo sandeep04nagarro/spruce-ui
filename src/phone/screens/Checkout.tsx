@@ -48,6 +48,7 @@ export function CheckoutScreen() {
   const cart = useApp((s) => s.cart);
   const promo = useApp((s) => s.promo);
   const placeOrder = useApp((s) => s.placeOrder);
+  const profile = useApp((s) => s.profile);
   const { reset, push } = useNav();
   const t = useMemo(() => cartTotals(cart, promo), [cart, promo]);
   const [speed, setSpeed] = useState<'express' | 'schedule'>('express');
@@ -75,7 +76,14 @@ export function CheckoutScreen() {
   return (
     <Screen header={<TopBar title="Checkout" />} footer={footer}>
       <div className="px-5 pb-[140px]">
-        <Section title="Deliver to" action={<button type="button" className="text-[13px] font-bold text-brand-600">Change</button>}>
+        <Section
+          title="Deliver to"
+          action={
+            <button type="button" onClick={() => push('complete-profile', { step: 'street' })} className="text-[13px] font-bold text-brand-600">
+              Change
+            </button>
+          }
+        >
           <div className="relative h-[104px] overflow-hidden rounded-[18px]">
             <MapArt idPrefix="co">
               <g transform="translate(108 300)">
@@ -92,8 +100,10 @@ export function CheckoutScreen() {
               <HouseIcon size={19} weight="fill" />
             </span>
             <div className="leading-tight">
-              <p className="text-[15px] font-bold">Home</p>
-              <p className="text-[13px] font-medium text-muted">221B Green Street, Apt 4 · Brooklyn, NY</p>
+              <p className="text-[15px] font-bold">{profile.address.label}</p>
+              <p className="text-[13px] font-medium text-muted">
+                {[profile.address.street, profile.address.apartment].filter(Boolean).join(', ')} · {profile.address.city}, {profile.address.state}
+              </p>
             </div>
           </div>
         </Section>

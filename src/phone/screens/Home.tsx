@@ -13,6 +13,7 @@ import {
 } from '@phosphor-icons/react';
 import { CATEGORIES, FLASH_DEALS, POPULAR, STORES, TINT_BG } from '../../data/catalog';
 import { cn } from '../../lib/utils';
+import { useApp } from '../../store/app';
 import { useNav, usePhoneMode } from '../context';
 import { useCountdown, useCycle } from '../hooks';
 import { IconButton, Img3D, SectionHeader } from '../ui/primitives';
@@ -61,6 +62,7 @@ const PLACEHOLDERS = ['apples', 'sourdough', 'oat milk', 'avocados', 'salmon'];
 export function HomeScreen() {
   const { push, tab } = useNav();
   const { preview } = usePhoneMode();
+  const profile = useApp((s) => s.profile);
   const [h, m, s] = useCountdown(2 * 3600 + 14 * 60 + 36, preview);
   const placeholder = useCycle(PLACEHOLDERS, 2200, preview);
   const [banner, setBanner] = useState(0);
@@ -72,12 +74,14 @@ export function HomeScreen() {
       <div className="sticky top-0 z-30 bg-brand-500 px-5 pb-3 pt-[54px] transition-shadow duration-300 group-data-[scrolled=true]/screen:shadow-[0_10px_24px_-14px_rgba(0,0,0,.45)]">
         <div className="flex h-11 items-center gap-3">
           <div className="grid size-[42px] shrink-0 place-items-center rounded-full bg-white/20 ring-2 ring-white/30">
-            <Img3D name="woman" className="size-8" />
+            <Img3D name={profile.avatar} className="size-8" />
           </div>
-          <button type="button" className="min-w-0 flex-1 text-left text-white">
+          <button type="button" onClick={() => push('complete-profile', { step: 'street' })} className="min-w-0 flex-1 text-left text-white">
             <span className="block text-[12px] font-semibold text-white/70">Deliver to</span>
             <span className="flex items-center gap-1 text-[14.5px] font-bold">
-              <span className="truncate">Home · 221B Green St</span>
+              <span className="truncate">
+                {profile.addDeliveryAddress ? `${profile.address.label} · ${profile.address.street}` : 'Add delivery address'}
+              </span>
               <CaretDownIcon size={13} weight="bold" />
             </span>
           </button>

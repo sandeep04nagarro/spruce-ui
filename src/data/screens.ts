@@ -3,6 +3,7 @@ export type ScreenId =
   | 'onboarding'
   | 'login'
   | 'otp'
+  | 'complete-profile'
   | 'home'
   | 'search'
   | 'collections'
@@ -24,6 +25,7 @@ export const isTab = (id: ScreenId): id is TabId => (TAB_IDS as ScreenId[]).incl
 export interface RouteParams {
   productId?: string;
   categoryId?: string;
+  step?: string;
 }
 
 export type Chapter = 'Welcome' | 'Discover' | 'Checkout' | 'Engage';
@@ -114,6 +116,23 @@ export const SCREENS: ScreenMeta[] = [
     principles: [
       { name: 'Recognition over recall', text: 'Autofill means nobody has to remember the code.' },
       { name: 'Visibility of status', text: 'Resend countdown and success state are explicit.' },
+    ],
+  },
+  {
+    id: 'complete-profile',
+    title: 'Complete profile',
+    chapter: 'Welcome',
+    summary: 'A calm, one-thing-per-screen registration flow: name, phone, address opt-in, street, area and recipient — driven by a live interactive progress bar.',
+    tone: 'dark',
+    stack: [{ id: 'login' }, { id: 'otp' }, { id: 'complete-profile' }],
+    interactions: [
+      { gesture: 'type', text: 'Enter one detail per screen — the progress bar fills live' },
+      { gesture: 'tap', text: 'Tap any green progress segment to glide back to that step' },
+      { gesture: 'tap', text: 'Choose “Skip for now” on Delivery to collapse the address steps' },
+    ],
+    principles: [
+      { name: 'One task per screen', text: 'Minimal surfaces keep focus high and cognitive load near zero.' },
+      { name: 'Interactive progress', text: 'Live segmented fill and tap-to-revisit give immediate spatial control.' },
     ],
   },
   {
