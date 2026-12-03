@@ -1,35 +1,26 @@
-import { useState } from 'react';
 import { motion } from 'motion/react';
 import { AppleLogoIcon, ArrowRightIcon, CaretDownIcon, EnvelopeSimpleIcon, GoogleLogoIcon, PhoneIcon } from '@phosphor-icons/react';
 import { Logo } from '../../components/Logo';
 import { cn } from '../../lib/utils';
+import { formatPhoneDigits, useApp } from '../../store/app';
 import { useNav } from '../context';
 import { Button, Floaty, Img3D } from '../ui/primitives';
+import { CountryFlag } from '../ui/RegistrationChrome';
 import { Screen } from '../ui/Screen';
-
-function formatPhone(raw: string) {
-  const d = raw.replace(/\D/g, '').slice(0, 10);
-  if (d.length <= 3) return d;
-  if (d.length <= 6) return `${d.slice(0, 3)} ${d.slice(3)}`;
-  return `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}`;
-}
-
-function UsFlag() {
-  return (
-    <svg width="22" height="16" viewBox="0 0 22 16" className="rounded-[3px]" aria-hidden>
-      {Array.from({ length: 7 }, (_, i) => (
-        <rect key={i} y={i * 2.3} width="22" height="1.15" fill="#E0414B" />
-      ))}
-      <rect y="1.15" width="22" height="1.15" fill="#fff" />
-      <rect width="10" height="8.6" fill="#2F4B9A" />
-    </svg>
-  );
-}
 
 export function LoginScreen() {
   const { push, reset } = useNav();
-  const [phone, setPhone] = useState('415 555 0132');
-  const valid = phone.replace(/\D/g, '').length === 10;
+  const profile = useApp((s) => s.profile);
+  const updateProfile = useApp((s) => s.updateProfile);
+  const valid = profile.phone.replace(/\D/g, '').length === 10;
+
+  const toggleCountry = () => {
+    const nextCode = profile.countryCode === '+1' ? '+91' : '+1';
+    updateProfile({
+      countryCode: nextCode,
+      phone: nextCode === '+91' ? '770 382 1998' : '415 555 0132',
+    });
+  };
 
   return (
     <Screen className="bg-canvas">
@@ -69,16 +60,16 @@ export function LoginScreen() {
           Phone number
         </label>
         <div className="mt-2 flex h-[60px] items-center rounded-[20px] bg-white ring-1 ring-inset ring-line transition-shadow focus-within:ring-2 focus-within:ring-brand-500">
-          <button type="button" className="flex h-full items-center gap-1.5 border-r border-line pl-4 pr-3 text-[15px] font-bold">
-            <UsFlag /> +1 <CaretDownIcon size={12} weight="bold" className="text-muted" />
+          <button type="button" onClick={toggleCountry} className="flex h-full items-center gap-1.5 border-r border-line pl-4 pr-3 text-[15px] font-bold">
+            <CountryFlag code={profile.countryCode} /> {profile.countryCode} <CaretDownIcon size={12} weight="bold" className="text-muted" />
           </button>
           <input
             id="login-phone"
             type="tel"
             inputMode="numeric"
             autoComplete="tel-national"
-            value={phone}
-            onChange={(e) => setPhone(formatPhone(e.target.value))}
+            value={profile.phone}
+            onChange={(e) => updateProfile({ phone: formatPhoneDigits(e.target.value) })}
             placeholder="000 000 0000"
             className="h-full min-w-0 flex-1 bg-transparent px-3 text-[17px] font-bold tracking-[0.04em] text-ink outline-none placeholder:text-ink/25"
           />
@@ -111,7 +102,7 @@ export function LoginScreen() {
               key={b.label}
               type="button"
               whileTap={{ scale: 0.95 }}
-              onClick={() => reset('home')}
+              onClick={() => push('complete-profile')}
               aria-label={`Continue with ${b.label}`}
               className={cn('flex h-14 items-center justify-center gap-2 rounded-[18px] text-[14px] font-bold', b.cls)}
             >

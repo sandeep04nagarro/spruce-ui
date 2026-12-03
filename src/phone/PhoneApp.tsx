@@ -15,6 +15,7 @@ import { OnboardingScreen } from './screens/Onboarding';
 import { OtpScreen } from './screens/Otp';
 import { PickupScreen } from './screens/Pickup';
 import { ProductScreen } from './screens/Product';
+import { CompleteProfileScreen } from './screens/CompleteProfile';
 import { ProfileScreen } from './screens/Profile';
 import { ReferScreen } from './screens/Refer';
 import { ReviewScreen } from './screens/Review';
@@ -28,6 +29,7 @@ const SCREENS: Record<ScreenId, ComponentType> = {
   onboarding: OnboardingScreen,
   login: LoginScreen,
   otp: OtpScreen,
+  'complete-profile': CompleteProfileScreen,
   home: HomeScreen,
   search: SearchScreen,
   collections: CollectionsScreen,

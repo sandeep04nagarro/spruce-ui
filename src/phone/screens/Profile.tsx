@@ -33,6 +33,7 @@ function MenuRow({ icon, label, onClick, trailing, danger, tint = 'bg-canvas tex
 export function ProfileScreen() {
   const { push, reset } = useNav();
   const toast = useApp((s) => s.toast);
+  const profile = useApp((s) => s.profile);
   const [notify, setNotify] = useState(true);
   const [sms, setSms] = useState(false);
   const [dark, setDark] = useState(false);
@@ -52,14 +53,18 @@ export function ProfileScreen() {
         <div className="mt-4 flex items-center gap-4">
           <span className="grid size-[74px] place-items-center rounded-full bg-[conic-gradient(from_200deg,#1EBD58,#C6F36B,#FFB800,#1EBD58)] p-[3px]">
             <span className="grid size-full place-items-center rounded-full bg-white">
-              <Img3D name="woman" className="size-[52px]" />
+              <Img3D name={profile.avatar} className="size-[52px]" />
             </span>
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[20px] font-extrabold tracking-[-0.02em]">Maya Collins</p>
-            <p className="truncate text-[13px] font-semibold text-muted">maya@pluck.app · +1 415 555 0132</p>
+            <p className="text-[20px] font-extrabold tracking-[-0.02em]">
+              {`${profile.firstName} ${profile.lastName}`.trim() || 'Maya Collins'}
+            </p>
+            <p className="truncate text-[13px] font-semibold text-muted">
+              {profile.email} · {profile.countryCode} {profile.phone}
+            </p>
           </div>
-          <IconButton label="Edit profile" variant="soft" size={38}>
+          <IconButton label="Edit profile" variant="soft" size={38} onClick={() => push('complete-profile')}>
             <PencilSimpleIcon size={17} weight="bold" />
           </IconButton>
         </div>
@@ -103,7 +108,7 @@ export function ProfileScreen() {
 
         <div className="mt-4 divide-y divide-line rounded-[26px] bg-white px-4">
           <MenuRow icon={<PackageIcon size={20} weight="bold" />} tint="bg-p-peach text-[#b4541a]" label="My orders" onClick={() => push('tracking')} />
-          <MenuRow icon={<MapPinIcon size={20} weight="bold" />} tint="bg-p-sky text-[#2563c9]" label="Saved addresses" />
+          <MenuRow icon={<MapPinIcon size={20} weight="bold" />} tint="bg-p-sky text-[#2563c9]" label="Saved addresses" onClick={() => push('complete-profile', { step: 'street' })} />
           <MenuRow icon={<CreditCardIcon size={20} weight="bold" />} tint="bg-p-lilac text-[#5b47c7]" label="Payment methods" />
           <MenuRow
             icon={<UsersThreeIcon size={20} weight="bold" />}

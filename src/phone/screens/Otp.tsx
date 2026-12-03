@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BackspaceIcon, ChatCircleDotsIcon } from '@phosphor-icons/react';
 import { cn } from '../../lib/utils';
+import { useApp } from '../../store/app';
 import { useNav, usePhoneMode } from '../context';
 import { Img3D } from '../ui/primitives';
 import { Screen, TopBar } from '../ui/Screen';
@@ -20,8 +21,9 @@ const KEYS = [
 ];
 
 export function OtpScreen() {
-  const { reset, back } = useNav();
+  const { push, back } = useNav();
   const { preview } = usePhoneMode();
+  const profile = useApp((s) => s.profile);
   const [code, setCode] = useState('');
   const [seconds, setSeconds] = useState(24);
   const done = code.length === 4;
@@ -34,9 +36,9 @@ export function OtpScreen() {
 
   useEffect(() => {
     if (!done || preview) return;
-    const t = window.setTimeout(() => reset('home'), 1100);
+    const t = window.setTimeout(() => push('complete-profile'), 1100);
     return () => window.clearTimeout(t);
-  }, [done, preview, reset]);
+  }, [done, preview, push]);
 
   const press = (d: string) => setCode((c) => (c.length < 4 ? c + d : c));
   const autofill = () => {
@@ -94,7 +96,7 @@ export function OtpScreen() {
         </div>
         <h1 className="mt-5 text-[29px] font-extrabold tracking-[-0.03em]">Verify your number</h1>
         <p className="mt-1.5 text-[15px] font-medium leading-relaxed text-ink-2">
-          Enter the 4-digit code we sent to <span className="font-bold text-ink">+1 415 555 0132</span>.{' '}
+          Enter the 4-digit code we sent to <span className="font-bold text-ink">{profile.countryCode} {profile.phone}</span>.{' '}
           <button type="button" onClick={back} className="font-bold text-brand-600">
             Edit
           </button>
@@ -135,7 +137,7 @@ export function OtpScreen() {
                   <circle cx="9" cy="9" r="9" fill="currentColor" />
                   <motion.path d="M5 9.4l2.6 2.6L13 6.4" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.15 }} />
                 </svg>
-                Verified — signing you in…
+                Verified — setting up your profile…
               </motion.p>
             ) : seconds > 0 ? (
               <motion.p key="wait" className="text-muted">

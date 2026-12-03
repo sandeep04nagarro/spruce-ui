@@ -8,6 +8,7 @@ export const SCREEN_ART: Record<ScreenId, string> = {
   onboarding: 'basket',
   login: 'wave',
   otp: 'lock',
+  'complete-profile': 'person',
   home: 'house',
   search: 'label',
   collections: 'store',

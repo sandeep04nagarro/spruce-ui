@@ -27,10 +27,63 @@ export interface Order {
   celebrate: boolean;
 }
 
+export interface DeliveryAddress {
+  label: 'Home' | 'Work' | 'Other';
+  street: string;
+  apartment: string;
+  postalCode: string;
+  city: string;
+  state: string;
+  country: string;
+  recipientName: string;
+}
+
+export interface UserProfile {
+  avatar: 'woman' | 'man' | 'person' | 'partying';
+  firstName: string;
+  lastName: string;
+  countryCode: '+1' | '+91';
+  phone: string;
+  email: string;
+  addDeliveryAddress: boolean;
+  address: DeliveryAddress;
+  preferences: string[];
+  registered: boolean;
+}
+
 export const FREE_DELIVERY_AT = 35;
 export const DELIVERY_FEE = 2.99;
 export const PROMO_OFF = 0.2;
 const DEFAULT_CART: Record<string, number> = { egg: 1, 'bell-pepper': 1, soda: 2 };
+
+export const DEFAULT_PROFILE: UserProfile = {
+  avatar: 'woman',
+  firstName: 'Maya',
+  lastName: 'Collins',
+  countryCode: '+1',
+  phone: '415 555 0132',
+  email: 'maya@pluck.app',
+  addDeliveryAddress: true,
+  address: {
+    label: 'Home',
+    street: '221B Green Street',
+    apartment: 'Apt 4',
+    postalCode: '11201',
+    city: 'Brooklyn',
+    state: 'NY',
+    country: 'United States',
+    recipientName: 'Maya Collins',
+  },
+  preferences: ['Organic produce', '20-min express'],
+  registered: false,
+};
+
+export function formatPhoneDigits(raw: string) {
+  const d = raw.replace(/\D/g, '').slice(0, 10);
+  if (d.length <= 3) return d;
+  if (d.length <= 6) return `${d.slice(0, 3)} ${d.slice(3)}`;
+  return `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}`;
+}
 
 let routeKey = 0;
 let toastKey = 0;
@@ -45,6 +98,12 @@ interface AppState {
   reset: (id: ScreenId, params?: RouteParams) => void;
   /** showcase: jump to a screen with a sensible back-stack */
   jump: (id: ScreenId) => void;
+
+  profile: UserProfile;
+  updateProfile: (patch: Partial<UserProfile>) => void;
+  updateAddress: (patch: Partial<DeliveryAddress>) => void;
+  togglePreference: (pref: string) => void;
+  completeRegistration: () => void;
 
   cart: Record<string, number>;
   cartBump: number;
@@ -95,6 +154,33 @@ export const useApp = create<AppState>((set, get) => ({
     const needsBasket = (id === 'cart' || id === 'checkout') && Object.keys(get().cart).length === 0;
     set({ stack, action: 'reset', ...(needsBasket ? { cart: { ...DEFAULT_CART } } : {}) });
   },
+
+  profile: { ...DEFAULT_PROFILE, address: { ...DEFAULT_PROFILE.address } },
+  updateProfile: (patch) => set((s) => ({ profile: { ...s.profile, ...patch } })),
+  updateAddress: (patch) =>
+    set((s) => ({
+      profile: {
+        ...s.profile,
+        address: { ...s.profile.address, ...patch },
+      },
+    })),
+  togglePreference: (pref) =>
+    set((s) => {
+      const has = s.profile.preferences.includes(pref);
+      return {
+        profile: {
+          ...s.profile,
+          preferences: has ? s.profile.preferences.filter((p) => p !== pref) : [...s.profile.preferences, pref],
+        },
+      };
+    }),
+  completeRegistration: () =>
+    set((s) => ({
+      profile: {
+        ...s.profile,
+        registered: true,
+      },
+    })),
 
   cart: { ...DEFAULT_CART },
   cartBump: 0,
